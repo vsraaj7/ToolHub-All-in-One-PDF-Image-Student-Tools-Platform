@@ -1,0 +1,33 @@
+{
+  "name": "toolhub",
+  "version": "1.0.0",
+  "description": "Full-stack SaaS tools platform for students and developers",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "build": "npm run build:client",
+    "build:client": "cd client && npm run build",
+    "start": "cd server && npm start",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "prisma:generate": "cd server && npx prisma generate",
+    "prisma:migrate": "cd server && npx prisma migrate dev --name init",
+    "prisma:studio": "cd server && npx prisma studio",
+    "prisma:seed": "cd server && npx prisma db seed"
+  },
+  "keywords": [
+    "pdf",
+    "image",
+    "tools",
+    "react",
+    "node",
+    "postgresql",
+    "saas"
+  ],
+  "author": "ToolHub",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

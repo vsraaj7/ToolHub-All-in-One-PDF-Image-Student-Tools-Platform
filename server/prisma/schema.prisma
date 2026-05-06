@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  name               String
+  email              String    @unique
+  password           String
+  plan               Plan      @default(FREE)
+  isAdmin            Boolean   @default(false)
+  razorpayCustomerId   String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  files              File[]
+  resumes            Resume[]
+  payments           Payment[]
+  subscription       Subscription?
+  usage              Usage[]
+}
+
+model Usage {
+  id        String   @id @default(uuid())
+  userId    String
+  tool      ToolType
+  date      DateTime @default(now())
+  count     Int      @default(1)
+
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, tool, date])
+  @@map("daily_usage")
+}
+
+model File {
+  id          String   @id @default(uuid())
+  userId      String?
+  fileName    String
+  fileUrl     String
+  toolUsed    ToolType
+  fileSize    Int      // in bytes
+  isWatermarked Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id])
+}
+
+model Resume {
+  id            String   @id @default(uuid())
+  userId        String
+  resumeData    Json     // full resume object
+  resumePdfUrl  String?
+  template      String   @default("modern")
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id])
+}
+
+model Payment {
+  id                 String   @id @default(uuid())
+  userId             String
+  amount             Float
+  razorpayPaymentId  String?  @unique
+  razorpayOrderId    String?
+  plan               PlanType
+  status             PaymentStatus @default(PENDING)
+  createdAt          DateTime @default(now())
+
+  user               User     @relation(fields: [userId], references: [id])
+}
+
+model Subscription {
+  id                     String   @id @default(uuid())
+  userId                 String   @unique
+  razorpaySubscriptionId String?  @unique
+  plan                   PlanType
+  status                 SubscriptionStatus
+  currentPeriodStart     DateTime
+  currentPeriodEnd       DateTime
+  createdAt              DateTime @default(now())
+  cancelledAt            DateTime?
+
+  user                   User     @relation(fields: [userId], references: [id])
+}
+
+model AdminLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model SiteStat {
+  id        String   @id @default(uuid())
+  date      DateTime @default(now())
+  tool      ToolType?
+  visitors  Int      @default(0)
+  files     Int      @default(0)
+  revenue   Float    @default(0)
+}
+
+enum Plan {
+  FREE
+  PREMIUM
+}
+
+enum PlanType {
+  MONTHLY
+  YEARLY
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  PAUSED
+  EXPIRED
+}
+
+enum ToolType {
+  MERGE_PDF
+  SPLIT_PDF
+  COMPRESS_PDF
+  JPG_TO_PDF
+  PDF_TO_JPG
+  COMPRESS_IMAGE
+  RESIZE_IMAGE
+  CONVERT_IMAGE
+  REMOVE_BG
+  CGPA_CALCULATOR
+  ATTENDANCE_CALCULATOR
+  RESUME_BUILDER
+}

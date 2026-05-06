@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(psql -lqt)",
+      "Bash(createdb toolhub:*)",
+      "Bash(psql -c \"CREATE USER toolhub_user WITH PASSWORD ''toolhub_password'';\")",
+      "Bash(psql postgres:*)",
+      "Bash(npx prisma:*)",
+      "Bash(node --experimental-modules -e \"import\\(''bcryptjs''\\).then\\(b => console.log\\(typeof b.hash\\)\\).catch\\(e => console.error\\(e\\)\\)\")",
+      "Bash(npm list:*)"
+    ]
+  }
+}
